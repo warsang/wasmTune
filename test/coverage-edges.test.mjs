@@ -78,6 +78,11 @@ test("detectHardware reads every signal and tolerates a missing adapter", async 
   assert.equal(bare.crossOriginIsolated, false);
 });
 
+test("normalizeConfig tolerates null and undefined", () => {
+  assert.deepEqual(normalizeConfig(null), normalizeConfig({}));
+  assert.deepEqual(normalizeConfig(undefined), normalizeConfig({}));
+});
+
 test("resolveRequirements has a total fallback for unknown entries", () => {
   const req = resolveRequirements({ id: "unknown-id", base: null });
   assert.equal(req.known, false);
