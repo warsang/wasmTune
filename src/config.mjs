@@ -141,7 +141,7 @@ export async function resolveConfig(opts = {}, cwd = process.cwd()) {
 }
 
 export function normalizeConfig(raw = {}) {
-  if (raw === null || raw === undefined) raw = {};
+  if (raw === null) raw = {};
   const d = defaultConfig();
   const models = Array.isArray(raw.models) && raw.models.length
     ? raw.models.map((m) => ({

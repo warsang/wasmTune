@@ -6,6 +6,20 @@
   },
   "mutate": ["src/config.mjs", "src/models.mjs", "src/dataset/index.mjs"],
   "coverageAnalysis": "off",
+  "ignorePatterns": [
+    "node_modules",
+    ".git",
+    ".stryker-tmp",
+    ".desloppify",
+    ".finetune",
+    ".finetune-*",
+    ".onnx-venv",
+    "unsloth_compiled_cache",
+    "dist-demo",
+    "demo/public/models",
+    "reports",
+    "coverage"
+  ],
   "reporters": ["clear-text", "json", "progress"],
   "jsonReporter": {
     "fileName": "reports/mutation/mutation.json"
