@@ -286,7 +286,6 @@ export async function checkServing({ cwd = process.cwd(), config, fetchImpl = gl
       continue;
     }
     // 3. URL resolution.
-    let local = null;
     if (/^https?:\/\//.test(a.url)) {
       try {
         const res = await fetchImpl(a.url, { method: "HEAD" });
@@ -305,7 +304,7 @@ export async function checkServing({ cwd = process.cwd(), config, fetchImpl = gl
     for (let i = 0; i < segs.length; i++) {
       candidates.push(path.join(webDir, ...segs.slice(i)));
     }
-    local = candidates.find((c) => existsSync(c) && statSync(c).isFile()) ?? null;
+    const local = candidates.find((c) => existsSync(c) && statSync(c).isFile()) ?? null;
     if (!local) {
       errors.push(`${p}${a.kind} URL does not resolve to a file: ${a.url} (tried ${candidates.join(", ")})`);
       continue;

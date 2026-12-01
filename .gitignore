@@ -1,4 +1,8 @@
 node_modules/
+.desloppify/
+reports/
+.stryker-tmp/
+coverage/
 .finetune/
 .finetune-*/
 .onnx-venv/

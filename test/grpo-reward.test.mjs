@@ -20,8 +20,6 @@ function runPython(code, venv = ".onnx-venv") {
 }
 
 describe("python/reward.py", () => {
-  const REF = "Keys are shown once and stored in ~/.config/lumen/credentials.json.";
-
   it("is loadable and exposes a batched TRL reward", () => {
     const out = runPython(`
 import sys; sys.path.insert(0, "python")

@@ -416,7 +416,7 @@ export function defineSiteChat({ model, gguf = null, onnx = null, allowForce = f
       this._clearPending();
       // A loop tripped mid-stream: replace the streaming bubble with the
       // pre-loop text plus a fallback line so users never see the spiral.
-      let last = this._log.lastChild;
+      const last = this._log.lastChild;
       if (last?.dataset?.stream === "1") last.remove();
       const div = document.createElement("div");
       div.className = "row";

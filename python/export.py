@@ -5,11 +5,12 @@ import json
 import os
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--adapters", required=True)
     ap.add_argument("--base", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--revision", default=None)
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     # Prefer peft merge when available; otherwise copy adapters + manifest so the
@@ -17,8 +18,8 @@ def main():
     try:
         from peft import PeftModel
         from transformers import AutoModelForCausalLM, AutoTokenizer
-        base = AutoModelForCausalLM.from_pretrained(a.base)
-        tok = AutoTokenizer.from_pretrained(a.base)
+        base = AutoModelForCausalLM.from_pretrained(a.base, revision=a.revision)
+        tok = AutoTokenizer.from_pretrained(a.base, revision=a.revision)
         model = PeftModel.from_pretrained(base, a.adapters)
         merged = model.merge_and_unload()
         merged.save_pretrained(a.out)

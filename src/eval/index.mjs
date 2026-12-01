@@ -109,7 +109,7 @@ export async function runEval(config, { cwd = process.cwd(), backend = "mlx", ma
   // manifest's chat block first: the widget never sees config.chat, so scoring
   // against config.chat scores a decoder nobody ships. When they disagree the
   // gate measures the mismatch instead of the model.
-  const decoding = resolveDecoding(config, cwd, opts);
+  const decoding = resolveDecoding(config, cwd);
   const runOne = async (label, adapters) => {
     const outPath = path.join(outDir, `eval.out.${label}.json`);
     const args = ["--backend", backend === "mlx" ? "mlx" : "cuda",

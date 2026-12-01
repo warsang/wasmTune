@@ -79,7 +79,7 @@ export function planFromManifest(manifest, manifestHref, overrides = {}, { hw = 
   const o = overrides ?? {};
   const entries = manifestEntries(manifest);
   let chosen = null;
-  let pick = null;
+  let pick;
   let hwMismatch = null;
   let forceTier = null;
   let smaller = [];

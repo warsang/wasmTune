@@ -45,5 +45,6 @@ export async function serve({ root = process.cwd(), port = 8080, webDir = null }
     }
   });
   await new Promise((resolve) => server.listen(port, resolve));
-  return { server, url: `http://localhost:${port}` };
+  const actualPort = server.address().port;
+  return { server, url: `http://localhost:${actualPort}` };
 }

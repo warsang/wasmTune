@@ -96,7 +96,7 @@ export function htmlToMarkdown(html, { stripChrome = true } = {}) {
   };
   const para = () => { flushLine(); out.push(""); };
 
-  for (const tok of src.match(/<!--[\s\S]*?-->|<[a-zA-Z\/!][^>]*>|[^<]+/g) ?? []) {
+  for (const tok of src.match(/<!--[\s\S]*?-->|<[a-zA-Z/!][^>]*>|[^<]+/g) ?? []) {
     // Text node.
     if (tok[0] !== "<") {
       const text = decodeEntities(tok);

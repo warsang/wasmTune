@@ -17,7 +17,7 @@ def load_args(path):
         return json.load(f)
 
 
-def render_messages(msgs, tokenizer=None, system_prompt=None):
+def render_messages(msgs, tokenizer=None, system_prompt=None) -> str:
     """Render a conversation the way inference will render it.
 
     This has to be the tokenizer's own chat template. The previous version
@@ -45,12 +45,12 @@ def render_messages(msgs, tokenizer=None, system_prompt=None):
             print(f"WARNING: apply_chat_template failed ({e}); "
                   f"falling back to <|role|> turns", file=sys.stderr)
     else:
-        print("WARNING: tokenizer has no chat_template; falling back to <|role|> "
+        print("WARNING: the model has no chat template; falling back to <|role|> "
               "turns. Training and inference formats will not match.", file=sys.stderr)
     return "".join(f"<|{m.get('role','user')}|>\n{m.get('content','')}\n" for m in msgs)
 
 
-def to_hf_dataset(rows, kind, tokenizer=None, system_prompt=None):
+def to_hf_dataset(rows, kind, tokenizer=None, system_prompt=None) -> object:
     from datasets import Dataset
     if kind == "sft":
         texts = []
@@ -73,7 +73,7 @@ def to_hf_dataset(rows, kind, tokenizer=None, system_prompt=None):
     ])
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--args-json", required=True)
     args = ap.parse_args()
@@ -90,12 +90,12 @@ def main():
         print("ERROR: Unsloth import failed. NVIDIA + CUDA required for this backend.", file=sys.stderr)
         print(f"Underlying error: {e}", file=sys.stderr)
         print("On Apple Silicon re-run with training.backend=mlx. See requirements-cuda.txt.", file=sys.stderr)
-        sys.exit(2)
+        raise SystemExit(2)
 
     import torch
     if not torch.cuda.is_available():
         print("ERROR: torch.cuda.is_available() is False — Unsloth needs an NVIDIA GPU.", file=sys.stderr)
-        sys.exit(2)
+        raise SystemExit(2)
 
     max_seq = int(cfg.get("maxSeqLen", 2048))
     lora = cfg.get("lora", {})

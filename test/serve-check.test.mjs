@@ -216,12 +216,21 @@ describe("checkServing", () => {
     assert.ok(r.errors.some((e) => e.includes("runtime mismatch") && e.includes("gemma4")), JSON.stringify(r.errors));
   });
 
-  it("warns on oversized single files", async () => {
+  it("warns on oversized single files", async (t) => {
     const { dir, webDir } = await fixture();
     // Sparse-extend to 3GB without writing bytes (APFS/tmpfs friendly).
     const { open } = await import("node:fs/promises");
     const fh = await open(path.join(webDir, "m.ab12cd34.gguf"), "r+");
-    await fh.truncate(3 * 1024 ** 3);
+    try {
+      await fh.truncate(3 * 1024 ** 3);
+    } catch (error) {
+      await fh.close();
+      if (error.code === "ENOSPC") {
+        t.skip("filesystem cannot sparse-extend a 3 GB file");
+        return;
+      }
+      throw error;
+    }
     await fh.close();
     const r = await checkServing({ cwd: dir, config: { output: { webDir: "./public/models" } } });
     assert.equal(r.ok, true, JSON.stringify(r));

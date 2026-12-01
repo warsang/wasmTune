@@ -54,7 +54,7 @@ page pages explain key points answer""".split())
 _RE = re.compile(r"(`[^`]{1,40}`|\b\d[\d,._-]*\b|\b[A-Z][A-Za-z0-9_.!/+:-]{2,})")
 
 
-def extract_keywords(reference, max_terms=8):
+def extract_keywords(reference, max_terms=8) -> list[str]:
     """Distinctive terms in a reference answer: numbers, code spans and
     Capitalised terms first (as in extractKeywords), then distinctive long
     words."""
@@ -74,7 +74,7 @@ def extract_keywords(reference, max_terms=8):
     return found
 
 
-def score(prompt, completion, reference=None, max_terms=8):
+def score(prompt, completion, reference=None, max_terms=8) -> float:
     """Reward for one sample. Higher is better; 0.0 for an empty completion."""
     completion = str(completion or "")
     if not completion.strip():
@@ -98,7 +98,7 @@ def score(prompt, completion, reference=None, max_terms=8):
     return round(min(1.0, 200.0 / max(1, len(completion))), 4)
 
 
-def reward(prompts, completions, reference=None, references=None, **kw):
+def reward(prompts, completions, reference=None, references=None, **kw) -> list[float]:
     """TRL entry point: batched over prompts/completions.
 
     The `reference` column comes from the GRPO seed rows (see sftToGrpoSeed),

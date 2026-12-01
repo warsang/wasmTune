@@ -49,8 +49,9 @@ export const SiteChat = forwardRef(function SiteChat(
       else if (e.type === "site-chat-hw-mismatch") onHardwareMismatch?.(e.detail);
       onEvent?.(e);
     };
+    const host = hostRef.current;
     mountAssistant({
-      target: hostRef.current,
+      target: host,
       manifestUrl,
       baseModel,
       title,
@@ -68,7 +69,7 @@ export const SiteChat = forwardRef(function SiteChat(
     return () => {
       cancelled = true;
       elRef.current = null;
-      if (hostRef.current) hostRef.current.replaceChildren();
+      if (host) host.replaceChildren();
     };
     // Intentionally mount-once: model changes should remount via key.
     // eslint-disable-next-line react-hooks/exhaustive-deps

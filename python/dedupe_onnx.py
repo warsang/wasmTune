@@ -19,7 +19,7 @@ import os
 import sys
 
 
-def tensor_key(init, numpy_helper):
+def tensor_key(init, numpy_helper) -> str:
     h = hashlib.sha256()
     h.update(str(init.data_type).encode())
     h.update(str(list(init.dims)).encode())
@@ -34,7 +34,7 @@ def tensor_key(init, numpy_helper):
     return h.hexdigest()
 
 
-def dedupe(src, dst, data_name=None):
+def dedupe(src, dst, data_name=None) -> dict[str, object]:
     import onnx
     from onnx import numpy_helper
 
@@ -82,7 +82,7 @@ def dedupe(src, dst, data_name=None):
     }
 
 
-def main():
+def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True, help="ONNX graph to deduplicate")
     ap.add_argument("--out", required=True, help="where to write the result")
@@ -104,4 +104,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())

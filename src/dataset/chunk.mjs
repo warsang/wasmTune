@@ -1,6 +1,27 @@
 // wasmtune — deterministic chunking + dedup.
 
 import crypto from "node:crypto";
+import { checkProperty, monitorProperty } from "../assurance/monitors.mjs";
+
+monitorProperty(
+  "C-01",
+  "splitWindows never returns a window longer than maxChars",
+  ({ windows, maxChars }) =>
+    Array.isArray(windows) && windows.every((window) => window.length <= maxChars),
+);
+
+monitorProperty(
+  "C-03",
+  "chunkDocs deduplicates by hash and keeps the first occurrence",
+  (chunks) =>
+    Array.isArray(chunks) && new Set(chunks.map((chunk) => chunk.hash)).size === chunks.length,
+);
+
+monitorProperty(
+  "C-05",
+  "approxTokens rounds up quarter-token counts",
+  ({ chars, tokens }) => tokens === Math.ceil(Number(chars) / 4),
+);
 
 export function chunkDocs(docs, { maxChars = 2000, overlap = 200, minChars = 400 } = {}) {
   const chunks = [];
@@ -19,15 +40,16 @@ export function chunkDocs(docs, { maxChars = 2000, overlap = 200, minChars = 400
   }
   // Deterministic dedup by hash, keep first occurrence.
   const seen = new Set();
-  return chunks.filter((c) => {
+  const unique = chunks.filter((c) => {
     if (seen.has(c.hash)) return false;
     seen.add(c.hash);
     return true;
   });
+  return checkProperty("C-03", unique);
 }
 
 export function splitWindows(text, maxChars, overlap) {
-  if (text.length <= maxChars) return [text];
+  if (text.length <= maxChars) return checkProperty("C-01", { windows: [text], maxChars }).windows;
   const out = [];
   // Prefer paragraph boundaries.
   const paras = text.split(/\n\n+/);
@@ -39,25 +61,26 @@ export function splitWindows(text, maxChars, overlap) {
       if (cur) out.push(cur);
       if (p.length > maxChars) {
         // hard slice long paragraph with overlap
+        const step = Math.max(1, maxChars - overlap);
         let i = 0;
         while (i < p.length) {
           out.push(p.slice(i, i + maxChars));
-          i += maxChars - overlap;
+          i += step;
         }
         cur = "";
       } else {
         cur = overlap && out.length
           ? tailChars(out[out.length - 1], overlap) + "\n\n" + p
           : p;
-        if (cur.length > maxChars) {
+        while (cur.length > maxChars) {
           out.push(cur.slice(0, maxChars));
-          cur = cur.slice(maxChars - overlap);
+          cur = cur.slice(Math.max(1, maxChars - overlap));
         }
       }
     }
   }
   if (cur.trim()) out.push(cur);
-  return out;
+  return checkProperty("C-01", { windows: out, maxChars }).windows;
 }
 
 function tailChars(s, n) {
@@ -65,5 +88,5 @@ function tailChars(s, n) {
 }
 
 export function approxTokens(chars) {
-  return Math.ceil(chars / 4);
+  return checkProperty("C-05", { chars, tokens: Math.ceil(chars / 4) }).tokens;
 }
