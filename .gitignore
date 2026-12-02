@@ -8,6 +8,7 @@ coverage/
 dist-demo/
 tmp-models/
 .desloppify/state-*.json
+.desloppify/progression.jsonl
 .desloppify/*.lock
 .desloppify/query.json
 .desloppify/plan.json
