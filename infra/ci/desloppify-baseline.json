@@ -4,12 +4,12 @@
     "wasmtune": {
       "path": ".",
       "language": "javascript",
-      "floor": 80,
+      "floor": 89,
       "dimensions": {
         "Code quality": 42,
-        "Security": 95,
-        "File health": 86,
-        "Test health": 90
+        "Security": 98,
+        "File health": 98,
+        "Test health": 98
       }
     },
     "wasmtune-python": {
@@ -17,10 +17,10 @@
       "language": "python",
       "floor": 92,
       "dimensions": {
-        "Code quality": 85,
-        "Security": 95,
-        "File health": 66,
-        "Test health": 95
+        "Code quality": 86,
+        "Security": 96,
+        "File health": 67,
+        "Test health": 98
       }
     }
   },

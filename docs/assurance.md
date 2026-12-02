@@ -63,6 +63,15 @@ commands, and the assurance tooling is covered by its own policy tests
 (`npm run test:gates`); keeping them out of the library score stops build
 tooling from diluting the number that describes what ships.
 
+The per-dimension floors are calibrated from the Linux runner and enforced there
+(`DESLOPPIFY_CI=1`); a local run prints them but does not fail on them, because
+the local scanner's import graph and ESLint availability differ. One runner
+limitation is worth knowing: the JavaScript dependency graph only follows
+`import` statements, not `export … from` re-exports, so a module reachable only
+through a facade can be reported as orphaned on the runner. The Code quality
+floor is calibrated from that measurement; File health and Test health are the
+dimensions that catch structural and test regressions.
+
 Coverage is the score that `docs/metrics.md` leads with. c8 runs every test file
 under `test/` and every property file under `spec/properties/`, with
 `DIAG_RUNTIME_MONITORS=1`, and measures `src/` including files no test imports.

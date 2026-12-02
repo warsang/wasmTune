@@ -1,7 +1,7 @@
 {
   "_note": "Coverage floors for the CI-measured src tree, enforced by scripts/check-coverage.mjs and npm run assurance:check. c8 runs every test file under test/ and every property file under spec/properties/, with runtime monitors enabled, and measures src/ including files no test imports. Three browser-only entry points are excluded with a reason: src/chat/worker.js runs inside a Web Worker and cannot be imported under Node, and src/chat/react.jsx and src/chat/vue.mjs are framework adapters that require their peer runtime. The library graph they compose is measured through src/chat/index.mjs and the mount tests. Two rules, and the stricter one wins: a merge must not lower a metric (the floor below), and no metric may sit below 80 (MINIMUM_COVERAGE in the checker). Floors are whole points with up to two points of headroom below the runner measurement.",
-  "lines": 80,
+  "lines": 85,
   "branches": 80,
-  "functions": 82,
-  "statements": 80
+  "functions": 84,
+  "statements": 85
 }
