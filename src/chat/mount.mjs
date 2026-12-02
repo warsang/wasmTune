@@ -50,17 +50,22 @@ async function resolveRagContext(rag, { fetchImpl = fetch } = {}) {
     dtype: rag.dtype ?? "q8",
     transformersUrl: rag.transformersUrl ?? null,
   });
-  try {
-    await saveIndex(loaded.index, { key });
-  } catch {
-    // Persisting is an optimisation; a failure here must not stop the chat.
-  }
+  await persistIndex(loaded.index, key);
   return createRag({
     index: loaded.index,
     embedder: loaded.embedder,
     ...(rag.topK !== undefined ? { topK: rag.topK } : {}),
     ...(rag.minScore !== undefined ? { minScore: rag.minScore } : {}),
   });
+}
+
+async function persistIndex(index, key) {
+  try {
+    await saveIndex(index, { key });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function currentBase() {

@@ -244,7 +244,7 @@ export function writeOnnxManifestEntry({
   const target = path.resolve(manifestPath);
   let manifest = { version: "0", models: [], notes: [] };
   if (existsSync(target)) {
-    try { manifest = JSON.parse(readFileSync(target, "utf8")); } catch { /* start fresh */ }
+    try { manifest = JSON.parse(readFileSync(target, "utf8")); } catch { manifest = { version: "0", models: [], notes: [] }; }
   }
   if (!Array.isArray(manifest.models)) manifest.models = [];
 

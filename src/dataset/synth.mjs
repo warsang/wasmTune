@@ -30,8 +30,8 @@ export function parseSynthOutput(text) {
           .map((r) => ({ q: r.q.trim(), a: r.a.trim() }))
           .filter((r) => r.q && r.a);
       }
-    } catch {
-      /* fall through to Q:/A: parsing */
+    } catch (err) {
+      if (!(err instanceof SyntaxError)) throw err;
     }
   }
   const out = [];

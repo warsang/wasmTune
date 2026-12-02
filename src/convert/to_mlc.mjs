@@ -56,7 +56,7 @@ async function pythonHasMlc() {
       await execAsync(py, ["-m", "mlc_llm", "--help"]);
       return "python-mlc";
     } catch {
-      /* try next */
+      continue;
     }
   }
   return null;

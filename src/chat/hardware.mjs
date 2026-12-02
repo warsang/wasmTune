@@ -29,11 +29,15 @@ export async function detectHardware(scope = globalThis) {
   try {
     const dm = Number(nav.deviceMemory);
     if (Number.isFinite(dm) && dm > 0) hw.deviceMemoryGB = dm;
-  } catch { /* unsupported */ }
+  } catch {
+    hw.deviceMemoryGB = null;
+  }
   try {
     const c = Number(nav.hardwareConcurrency);
     if (Number.isFinite(c) && c > 0) hw.cores = c;
-  } catch { /* unsupported */ }
+  } catch {
+    hw.cores = null;
+  }
   try {
     hw.mobile = nav.userAgentData?.mobile
       ?? /Mobi|Android|iPhone|iPad|Tablet/i.test(String(nav.userAgent ?? ""));
