@@ -4,6 +4,6 @@
     "properties": 26,
     "monitors": 5,
     "fuzzTargets": 5,
-    "testFiles": 38
+    "testFiles": 39
   }
 }

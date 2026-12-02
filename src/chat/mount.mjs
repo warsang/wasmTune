@@ -33,7 +33,7 @@ async function resolveRagContext(rag, { fetchImpl = fetch } = {}) {
   const embedderSpec = rag.embedder ?? null;
   const key = `rag:${embedderSpec ?? "from-index"}:${href}`;
 
-  let index = null;
+  let index;
   try {
     index = await loadStoredIndex(key);
   } catch {

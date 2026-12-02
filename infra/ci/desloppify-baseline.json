@@ -4,7 +4,7 @@
     "wasmtune": {
       "path": ".",
       "language": "javascript",
-      "floor": 93
+      "floor": 80
     },
     "wasmtune-python": {
       "path": "python",

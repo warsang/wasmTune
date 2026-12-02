@@ -193,6 +193,7 @@ export async function resolveEmbedder(spec, { idf = null, dtype = "q8", transfor
       throw new Error(
         `embedder "${s}" needs @huggingface/transformers (npm i -D @huggingface/transformers), ` +
         `or use --embed lexical for a zero-dependency index. (${err?.message ?? err})`,
+        { cause: err },
       );
     }
   }

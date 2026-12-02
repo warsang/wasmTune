@@ -50,6 +50,14 @@ script with the heavy training dependencies left out; the scripts keep those
 imports inside the functions that need them, so the tests run on a plain Python
 3.11 with no torch, MLX, ONNX or Hugging Face install.
 
+The JavaScript score covers the shipped library surface: `src/` (except the
+Worker entry, a browser-only entry point). The CLI `bin/`, the demo, and the
+assurance tooling under `scripts/` and `fuzz/` are configured as unscored
+surfaces in `.desloppify/config.json`. The CLI and the Worker are exercised by
+smoke commands, and the assurance tooling is covered by its own policy tests
+(`npm run test:gates`); keeping them out of the library score stops build
+tooling from diluting the number that describes what ships.
+
 Coverage is the score that `docs/metrics.md` leads with. c8 runs every test file
 under `test/` and every property file under `spec/properties/`, with
 `DIAG_RUNTIME_MONITORS=1`, and measures `src/` including files no test imports.
