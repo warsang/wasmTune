@@ -117,5 +117,6 @@
     "globals": "^17.14.0",
     "happy-dom": "^20.14.3",
     "vite": "^6.3.5"
-  }
+  },
+  "main": "./src/index.mjs"
 }

@@ -24,7 +24,11 @@
     "fuzz",
     "demo",
     "bin/wasmtune.mjs",
-    "src/chat/worker.js"
+    "src/chat/worker.js",
+    "vite.demo.config.js",
+    "vite.worker.config.js",
+    "src/chat/react.jsx",
+    "src/chat/vue.mjs"
   ],
   "ignore": [],
   "ignore_metadata": {},
