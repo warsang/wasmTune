@@ -44,11 +44,16 @@ separate programs that ship together:
 | `wasmtune-python` | `python` | Python | 92 |
 
 Both floors live in `infra/ci/desloppify-baseline.json`, and the checker also
-enforces a minimum of 80 whatever a stale floor says. The Python program's score
-is driven by the standard-library tests under `python/tests/`, which import each
-script with the heavy training dependencies left out; the scripts keep those
-imports inside the functions that need them, so the tests run on a plain Python
-3.11 with no torch, MLX, ONNX or Hugging Face install.
+enforces a minimum of 80 whatever a stale floor says. Each program also carries
+per-dimension floors: Code quality, Security, File health and Test health are
+ratcheted independently at the Linux runner's measurement minus about two
+points, so a change cannot trade one dimension against another. A dimension the
+local scanner does not measure is skipped locally and enforced on the runner.
+The Python program's score is driven by the standard-library tests under
+`python/tests/`, which import each script with the heavy training dependencies
+left out; the scripts keep those imports inside the functions that need them, so
+the tests run on a plain Python 3.11 with no torch, MLX, ONNX or Hugging Face
+install.
 
 The JavaScript score covers the shipped library surface: `src/` (except the
 Worker entry, a browser-only entry point). The CLI `bin/`, the demo, and the

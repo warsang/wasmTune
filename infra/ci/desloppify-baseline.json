@@ -1,15 +1,27 @@
 {
-  "_note": "Objective (mechanical) desloppify score floors per scored program, enforced by scripts/check-desloppify.mjs on every pull request and push to main. wasmtune is the shipped JavaScript library and CLI; wasmtune-python is the training and conversion pipeline shipped in python/. The Python program is scored too: it is real code in the published package, and the floor is the same 80 minimum. Two rules, and the stricter one wins: a merge must not lower a program's score (the floor below), and no program may sit below 80 (MINIMUM_SCORE in the checker). Floors are whole points, measured on the Linux CI runner, with one to three points of headroom below the runner measurement. Raise a floor when a change genuinely improves a program; lower one only deliberately, in the commit that accepts the debt, with the reason in the message.",
+  "_note": "Objective (mechanical) desloppify score floors per scored program, enforced by scripts/check-desloppify.mjs on every pull request and push to main. wasmtune is the shipped JavaScript library; wasmtune-python is the training and conversion pipeline shipped in python/. Two rules on the objective score, and the stricter one wins: a merge must not lower a program's score (the floor below), and no program may sit below 80 (MINIMUM_SCORE in the checker). Each program also carries per-dimension floors: Code quality, Security, File health and Test health are ratcheted independently at the Linux CI measurement minus about two points, so a change cannot trade one dimension against another. A dimension the local scanner does not measure is skipped locally and enforced on the Linux runner. Raise any floor freely when a change genuinely improves it; lower one only deliberately, in the commit that accepts the debt, with the reason in the message.",
   "programs": {
     "wasmtune": {
       "path": ".",
       "language": "javascript",
-      "floor": 80
+      "floor": 80,
+      "dimensions": {
+        "Code quality": 42,
+        "Security": 95,
+        "File health": 86,
+        "Test health": 90
+      }
     },
     "wasmtune-python": {
       "path": "python",
       "language": "python",
-      "floor": 92
+      "floor": 92,
+      "dimensions": {
+        "Code quality": 85,
+        "Security": 95,
+        "File health": 66,
+        "Test health": 95
+      }
     }
   },
   "_exemptions": {}
