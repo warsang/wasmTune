@@ -52,9 +52,9 @@ imports inside the functions that need them, so the tests run on a plain Python
 
 The JavaScript score covers the shipped library surface: `src/` (except the
 Worker entry, a browser-only entry point). The CLI `bin/`, the demo, and the
-assurance tooling under `scripts/` and `fuzz/` are configured as unscored
-surfaces in `.desloppify/config.json`. The CLI and the Worker are exercised by
-smoke commands, and the assurance tooling is covered by its own policy tests
+assurance tooling under `scripts/` and `fuzz/` are excluded from the scan in
+`.desloppify/config.json`. The CLI and the Worker are exercised by smoke
+commands, and the assurance tooling is covered by its own policy tests
 (`npm run test:gates`); keeping them out of the library score stops build
 tooling from diluting the number that describes what ships.
 
