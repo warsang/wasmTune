@@ -4,6 +4,14 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import os from "node:os";
+import { checkProperty, monitorProperty } from "../assurance/monitors.mjs";
+
+monitorProperty(
+  "C-26",
+  "trainerFor maps the two backends and rejects others",
+  ({ backend, trainer }) =>
+    backend === "mlx" ? trainer === "train_mlx.py" : trainer === "train_unsloth.py",
+);
 
 const execFileAsync = promisify(execFile);
 
@@ -41,7 +49,7 @@ export async function resolveBackend(requested = "auto", opts = {}) {
 }
 
 export function trainerFor(backend) {
-  if (backend === "mlx") return "train_mlx.py";
-  if (backend === "unsloth") return "train_unsloth.py";
+  if (backend === "mlx") return checkProperty("C-26", { backend, trainer: "train_mlx.py" }).trainer;
+  if (backend === "unsloth") return checkProperty("C-26", { backend, trainer: "train_unsloth.py" }).trainer;
   throw new Error(`unknown backend "${backend}"`);
 }

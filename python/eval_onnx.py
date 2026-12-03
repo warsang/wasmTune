@@ -21,7 +21,7 @@ DTYPE_FILE = {
 }
 
 
-def main():
+def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--onnx-dir", required=True)
     ap.add_argument("--input-tokens", required=True,
@@ -156,7 +156,7 @@ def main():
             ids.append(next_id)
             generated.append(next_id)
         out.append({ "id": case["id"], "output_ids": generated })
-        print(f"  [{case['id']}] {len(generated)} tokens", file=sys.stderr)
+        print(f"  [{case['id']}] {len(generated)} pieces", file=sys.stderr)
 
     with open(a.out, "w", encoding="utf-8") as f:
         json.dump(out, f)
@@ -165,4 +165,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())

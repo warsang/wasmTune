@@ -48,11 +48,11 @@ export function pipCommand(outDir, args) {
 export const CUDA_INDEX = `https://download.pytorch.org/whl/${process.env.WASMTUNE_CUDA_INDEX ?? "cu128"}`;
 
 /** Does this venv already have a CUDA-enabled torch? */
-export function torchIsCuda(outDir) {
+export function torchIsCuda(outDir, { exec = execFileSync } = {}) {
   const { py } = venvPaths(outDir);
   if (!existsSync(py)) return false;
   try {
-    const out = execFileSync(py, ["-c", "import torch;print(torch.cuda.is_available())"], {
+    const out = exec(py, ["-c", "import torch;print(torch.cuda.is_available())"], {
       encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 60_000,
     });
     return out.trim() === "True";
@@ -71,11 +71,11 @@ function run(cmd, args, { cwd }) {
   });
 }
 
-export async function ensureVenv({ outDir, backend, cwd = process.cwd(), python = "python3" }) {
-  const { venv } = venvPaths(outDir);
+export async function ensureVenv({ outDir, backend, cwd = process.cwd(), python = "python3", runner = run, isCuda = torchIsCuda }) {
+  const { venv, py } = venvPaths(outDir);
   if (!existsSync(venv)) {
     console.error(`[wasmtune] creating venv at ${venv} ...`);
-    await run(python, ["-m", "venv", venv], { cwd });
+    await runner(python, ["-m", "venv", venv], { cwd });
   } else {
     console.error(`[wasmtune] reusing venv at ${venv}`);
   }
@@ -88,7 +88,7 @@ export async function ensureVenv({ outDir, backend, cwd = process.cwd(), python 
   // resolves requirements fine, so a failure here must not abort training.
   const upgrade = pipCommand(outDir, ["install", "-U", "pip", "wheel"]);
   try {
-    await run(upgrade.cmd, upgrade.args, { cwd });
+    await runner(upgrade.cmd, upgrade.args, { cwd });
   } catch (err) {
     console.error(`[wasmtune] pip self-upgrade skipped, continuing: ${err.message}`);
   }
@@ -100,16 +100,16 @@ export async function ensureVenv({ outDir, backend, cwd = process.cwd(), python 
     const torch = pipCommand(outDir, [
       "install", "torch", "torchvision", "--index-url", CUDA_INDEX,
     ]);
-    await run(torch.cmd, torch.args, { cwd });
+    await runner(torch.cmd, torch.args, { cwd });
   }
   console.error(`[wasmtune] pip install -r ${path.basename(req)} (first run takes a while) ...`);
   const install = pipCommand(outDir, ["install", "-r", req]);
-  await run(install.cmd, install.args, { cwd });
+  await runner(install.cmd, install.args, { cwd });
   // Fail here, with a fix, rather than 60 lines into the trainer where unsloth
   // reports "Unsloth cannot find any torch accelerator? You need a GPU." —
   // which is what you read when a CPU-only wheel got installed on a box that
   // very much has a GPU.
-  if (backend !== "mlx" && !torchIsCuda(outDir)) {
+  if (backend !== "mlx" && !isCuda(outDir)) {
     throw new Error(
       `torch in ${venv} has no CUDA support, so training cannot run even though ` +
       `an NVIDIA GPU was detected.\n` +
@@ -122,19 +122,19 @@ export async function ensureVenv({ outDir, backend, cwd = process.cwd(), python 
   return venvPaths(outDir);
 }
 
-export async function runTrainer({ outDir, backend, trainerArgs = [], cwd = process.cwd() }) {
+export async function runTrainer({ outDir, backend, trainerArgs = [], cwd = process.cwd(), runner = run }) {
   const { py } = venvPaths(outDir);
   const script = path.join(PKG_ROOT, "python", backend === "mlx" ? "train_mlx.py" : "train_unsloth.py");
   const pyExe = existsSync(py) ? py : "python3";
   console.error(`[wasmtune] ${pyExe} ${path.basename(script)} ${trainerArgs.join(" ")}`);
-  await run(pyExe, [script, ...trainerArgs], { cwd });
+  await runner(pyExe, [script, ...trainerArgs], { cwd });
 }
 
 // Run any packaged python script (eval, export, ...) with the venv python.
-export async function runPython({ outDir, script, args = [], cwd = process.cwd() }) {
+export async function runPython({ outDir, script, args = [], cwd = process.cwd(), runner = run }) {
   const { py } = venvPaths(outDir);
   const full = path.isAbsolute(script) ? script : path.join(PKG_ROOT, script);
   const pyExe = existsSync(py) ? py : "python3";
   console.error(`[wasmtune] ${pyExe} ${path.basename(full)} ${args.join(" ")}`);
-  await run(pyExe, [full, ...args], { cwd });
+  await runner(pyExe, [full, ...args], { cwd });
 }

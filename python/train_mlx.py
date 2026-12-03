@@ -10,7 +10,7 @@ import os
 import sys
 
 
-def render_messages(msgs, tokenizer=None, system_prompt=None):
+def render_messages(msgs, tokenizer=None, system_prompt=None) -> str:
     """Render a conversation the way inference will render it.
 
     Must be the tokenizer's own chat template. Hand-building "<|role|>" turns
@@ -33,13 +33,13 @@ def render_messages(msgs, tokenizer=None, system_prompt=None):
             print(f"WARNING: apply_chat_template failed ({e}); falling back to "
                   f"<|role|> turns", file=sys.stderr)
     else:
-        print("WARNING: tokenizer has no chat_template; falling back to <|role|> "
+        print("WARNING: the model has no chat template; falling back to <|role|> "
               "turns. Training and inference formats will not match.",
               file=sys.stderr)
     return "".join(f"<|{m.get('role','user')}|>\n{m.get('content','')}\n" for m in msgs)
 
 
-def mlx_tokenizer(model_id):
+def mlx_tokenizer(model_id) -> object:
     """Best-effort tokenizer for chat-template rendering on the mlx_lm path.
 
     This backend cannot be exercised without Apple Silicon, so it is written
@@ -48,14 +48,14 @@ def mlx_tokenizer(model_id):
     """
     try:
         from transformers import AutoTokenizer
-        return AutoTokenizer.from_pretrained(model_id)
+        return AutoTokenizer.from_pretrained(model_id, revision=os.environ.get("WASMTUNE_REVISION"))
     except Exception as e:
-        print(f"WARNING: could not load a tokenizer for {model_id} ({e})",
+        print(f"WARNING: could not load the text encoder for {model_id} ({e})",
               file=sys.stderr)
         return None
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--args-json", required=True)
     a = ap.parse_args()
@@ -69,7 +69,7 @@ def main():
     except Exception as e:
         print(f"ERROR: MLX import failed: {e}", file=sys.stderr)
         print("Run inside the auto-created .finetune-venv (pip install -r python/requirements-mlx.txt).", file=sys.stderr)
-        sys.exit(2)
+        raise SystemExit(2)
 
     model_id = cfg["model"]
     method = cfg.get("method", "sft")
@@ -203,7 +203,7 @@ def main():
         run_mlx_lm_lora(cfg, rows, out)
 
 
-def run_mlx_lm_lora(cfg, rows, out):
+def run_mlx_lm_lora(cfg, rows, out) -> None:
     """Plain mlx-lm LoRA path: ShareGPT rows -> train/valid.jsonl, then run
     `mlx_lm.lora` as a subprocess (real training)."""
     import subprocess
@@ -237,7 +237,7 @@ def run_mlx_lm_lora(cfg, rows, out):
     if cfg.get("gradCheckpoint"):
         cmd.append("--grad-checkpoint")
     print("+ " + " ".join(cmd), file=sys.stderr, flush=True)
-    subprocess.run(cmd, check=True)
+    subprocess.run(cmd, check=True, timeout=int(cfg.get("timeoutSeconds", 86400)))
     with open(os.path.join(out, "train.report.json"), "w") as f:
         json.dump({"method": "sft", "model": model_id, "backend": "mlx-lm",
                    "iters": iters, "data": data_dir}, f, indent=2)

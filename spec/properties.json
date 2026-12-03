@@ -1,0 +1,30 @@
+{
+  "properties": [
+    { "id": "C-01", "statement": "splitWindows never returns a window longer than maxChars", "module": "src/dataset/chunk.mjs", "test": "spec/properties/dataset.property.test.mjs" },
+    { "id": "C-02", "statement": "splitWindows is deterministic", "module": "src/dataset/chunk.mjs", "test": "spec/properties/dataset.property.test.mjs" },
+    { "id": "C-03", "statement": "chunkDocs deduplicates by hash and keeps the first occurrence", "module": "src/dataset/chunk.mjs", "test": "spec/properties/dataset.property.test.mjs" },
+    { "id": "C-04", "statement": "chunkDocs drops chunks shorter than minChars", "module": "src/dataset/chunk.mjs", "test": "spec/properties/dataset.property.test.mjs" },
+    { "id": "C-05", "statement": "approxTokens rounds up quarter-token counts", "module": "src/dataset/chunk.mjs", "test": "spec/properties/dataset.property.test.mjs" },
+    { "id": "C-06", "statement": "normalizeConfig is idempotent", "module": "src/config.mjs", "test": "spec/properties/config.property.test.mjs" },
+    { "id": "C-07", "statement": "validateConfig accepts the default configuration", "module": "src/config.mjs", "test": "spec/properties/config.property.test.mjs" },
+    { "id": "C-08", "statement": "validateConfig rejects an unknown method or backend", "module": "src/config.mjs", "test": "spec/properties/config.property.test.mjs" },
+    { "id": "C-09", "statement": "validateConfig rejects a model outside the allowlist", "module": "src/config.mjs", "test": "spec/properties/config.property.test.mjs" },
+    { "id": "C-10", "statement": "splitHoldout partitions every chunk exactly once", "module": "src/dataset/index.mjs", "test": "spec/properties/dataset.property.test.mjs" },
+    { "id": "C-11", "statement": "slugifyModel is idempotent and path-safe", "module": "src/models.mjs", "test": "spec/properties/models.property.test.mjs" },
+    { "id": "C-12", "statement": "tierForBytes is monotone and total", "module": "src/models.mjs", "test": "spec/properties/models.property.test.mjs" },
+    { "id": "C-13", "statement": "minMemoryForBytes is monotone and total", "module": "src/models.mjs", "test": "spec/properties/models.property.test.mjs" },
+    { "id": "C-14", "statement": "every advertised browser id resolves to its allowlist record", "module": "src/models.mjs", "test": "spec/properties/models.property.test.mjs" },
+    { "id": "C-15", "statement": "memoryBudgetGB trusts deviceMemoryGB and otherwise stays conservative", "module": "src/chat/hardware.mjs", "test": "spec/properties/hardware.property.test.mjs" },
+    { "id": "C-16", "statement": "memoryBudgetGB is monotone in deviceMemoryGB", "module": "src/chat/hardware.mjs", "test": "spec/properties/hardware.property.test.mjs" },
+    { "id": "C-17", "statement": "manifestEntries maps a legacy manifest to one entry", "module": "src/chat/hardware.mjs", "test": "spec/properties/hardware.property.test.mjs" },
+    { "id": "C-18", "statement": "resolveRequirements prefers explicit values", "module": "src/chat/hardware.mjs", "test": "spec/properties/hardware.property.test.mjs" },
+    { "id": "C-19", "statement": "resolveRequirements estimates from GGUF bytes", "module": "src/chat/hardware.mjs", "test": "spec/properties/hardware.property.test.mjs" },
+    { "id": "C-20", "statement": "rankEntries orders by tier then footprint", "module": "src/chat/hardware.mjs", "test": "spec/properties/hardware.property.test.mjs" },
+    { "id": "C-21", "statement": "pickModel returns the highest-tier entry that fits", "module": "src/chat/hardware.mjs", "test": "spec/properties/hardware.property.test.mjs" },
+    { "id": "C-22", "statement": "pickModel forces the smallest entry only when allowed", "module": "src/chat/hardware.mjs", "test": "spec/properties/hardware.property.test.mjs" },
+    { "id": "C-23", "statement": "smallerEntries returns exactly the entries ranked below", "module": "src/chat/hardware.mjs", "test": "spec/properties/hardware.property.test.mjs" },
+    { "id": "C-24", "statement": "resolveBackend honours an explicit backend", "module": "src/train/router.mjs", "test": "spec/properties/router.property.test.mjs" },
+    { "id": "C-25", "statement": "resolveBackend selects CUDA for auto and refuses without a backend", "module": "src/train/router.mjs", "test": "spec/properties/router.property.test.mjs" },
+    { "id": "C-26", "statement": "trainerFor maps the two backends and rejects others", "module": "src/train/router.mjs", "test": "spec/properties/router.property.test.mjs" }
+  ]
+}

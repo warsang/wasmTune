@@ -14,10 +14,11 @@ import json
 import sys
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--backend", default="mlx", choices=["mlx", "cuda"])
     ap.add_argument("--model", required=True)
+    ap.add_argument("--revision", default=None)
     ap.add_argument("--adapters", default=None)
     ap.add_argument("--prompts", required=True)
     ap.add_argument("--out", required=True)
@@ -46,7 +47,7 @@ def main():
     print(f"eval: {len(rows)} completions -> {a.out}", file=sys.stderr)
 
 
-def penalties_from(a):
+def penalties_from(a) -> object:
     """Presence/frequency penalties, matching scripts/onnx-eval.mjs's maths.
 
     HF's generate() has repetition_penalty but no presence/frequency penalty, so
@@ -76,7 +77,7 @@ def penalties_from(a):
     return Penalties()
 
 
-def build_logits_processors(a, eos_id):
+def build_logits_processors(a, eos_id) -> object:
     try:
         import torch
     except Exception:
@@ -90,7 +91,7 @@ def build_logits_processors(a, eos_id):
     return LogitsProcessorList(procs)
 
 
-def apply_template(tokenizer, prompt, system_prompt=None):
+def apply_template(tokenizer, prompt, system_prompt=None) -> str:
     try:
         if getattr(tokenizer, "chat_template", None):
             msgs = ([{"role": "system", "content": system_prompt}] if system_prompt else []) \
@@ -112,12 +113,12 @@ def apply_template(tokenizer, prompt, system_prompt=None):
                 # Older/newer templates may not accept enable_thinking.
                 return tokenizer.apply_chat_template(
                     msgs, add_generation_prompt=True, tokenize=False)
-    except Exception:
-        pass
+    except Exception as e:
+        print(f"WARNING: chat template failed ({e}); using the raw prompt", file=sys.stderr)
     return prompt
 
 
-def run_mlx(a, prompts):
+def run_mlx(a, prompts) -> list[dict]:
     from mlx_lm import load, generate
     kwargs = {"adapter_path": a.adapters} if a.adapters else {}
     print(f"loading {a.model} {kwargs} ...", file=sys.stderr, flush=True)
@@ -131,15 +132,16 @@ def run_mlx(a, prompts):
     return rows
 
 
-def run_cuda(a, prompts):
+def run_cuda(a, prompts) -> list[dict]:
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
     print(f"loading {a.model} ...", file=sys.stderr, flush=True)
-    tok = AutoTokenizer.from_pretrained(a.model, trust_remote_code=False)
+    tok = AutoTokenizer.from_pretrained(a.model, revision=a.revision, trust_remote_code=False)
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
     model = AutoModelForCausalLM.from_pretrained(
-        a.model, torch_dtype=torch.float16 if torch.cuda.is_available() else torch.float32,
+        a.model, revision=a.revision,
+        torch_dtype=torch.float16 if torch.cuda.is_available() else torch.float32,
         device_map="auto", trust_remote_code=False)
     if a.adapters:
         from peft import PeftModel

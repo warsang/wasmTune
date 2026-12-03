@@ -1,0 +1,9 @@
+{
+  "monitors": [
+    { "id": "C-01", "module": "src/dataset/chunk.mjs" },
+    { "id": "C-03", "module": "src/dataset/chunk.mjs" },
+    { "id": "C-05", "module": "src/dataset/chunk.mjs" },
+    { "id": "C-20", "module": "src/chat/hardware.mjs" },
+    { "id": "C-26", "module": "src/train/router.mjs" }
+  ]
+}

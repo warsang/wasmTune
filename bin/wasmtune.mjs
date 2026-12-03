@@ -5,14 +5,11 @@
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { execFile, spawn } from "node:child_process";
-import { promisify } from "node:util";
+import { spawn } from "node:child_process";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { resolveDecoding } from "../src/eval/decoding.mjs";
 import process from "node:process";
 
-const execFileAsync = promisify(execFile);
 
 // Run node with an argv array and no shell. execFile is wrong for this on
 // Windows: it concatenates argv into one command line without quoting, so any
@@ -27,8 +24,6 @@ function spawnNode(args, { cwd = process.cwd() } = {}) {
   });
 }
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const pkgRoot = path.resolve(here, "..");
 const { loadConfig, defaultConfig, validateConfig, resolveConfig, configModels } = await import("../src/config.mjs");
 const { formatModels, assertAllowedModel, lookupModel, slugifyModel } = await import("../src/models.mjs");
 const { buildDataset } = await import("../src/dataset/index.mjs");
@@ -530,7 +525,6 @@ async function cmdPublish(opts, cwd) {
 
   for (const entry of trained) {
     const slug = slugifyModel(entry.model);
-    const { relOut } = entryConfig(config, entry, multi);
     // convert writes the graphs into webDir/<slug>/onnx (the web output dir),
     // not into output.dir/<slug>/onnx. Looking only in the latter made publish
     // report "no onnx/ graphs" and skip the tier silently. Accept the place

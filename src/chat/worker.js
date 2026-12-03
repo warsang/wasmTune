@@ -160,8 +160,9 @@ async function init({ model, appConfig, modelId, gguf, onnx = null, onnxDtype = 
       post({ type: "engine", name: "Transformers.js" });
       post({ type: "status", text: "ready (ONNX fallback)" });
       return;
-    } catch {
-      // fall through
+    } catch (err) {
+      engineKind = "none";
+      post({ type: "status", text: `onnx unavailable (${err.message})` });
     }
     engineKind = "none";
     post({ type: "engine", name: "unavailable" });

@@ -1,0 +1,28 @@
+{
+  "_note": "Objective (mechanical) desloppify score floors per scored program, enforced by scripts/check-desloppify.mjs on every pull request and push to main. wasmtune is the shipped JavaScript library; wasmtune-python is the training and conversion pipeline shipped in python/. Two rules on the objective score, and the stricter one wins: a merge must not lower a program's score (the floor below), and no program may sit below 80 (MINIMUM_SCORE in the checker). Each program also carries per-dimension floors: Code quality, Security, File health and Test health are ratcheted independently at the Linux CI measurement minus about two points, so a change cannot trade one dimension against another. A dimension the local scanner does not measure is skipped locally and enforced on the Linux runner. Raise any floor freely when a change genuinely improves it; lower one only deliberately, in the commit that accepts the debt, with the reason in the message.",
+  "programs": {
+    "wasmtune": {
+      "path": ".",
+      "language": "javascript",
+      "floor": 89,
+      "dimensions": {
+        "Code quality": 42,
+        "Security": 98,
+        "File health": 98,
+        "Test health": 98
+      }
+    },
+    "wasmtune-python": {
+      "path": "python",
+      "language": "python",
+      "floor": 92,
+      "dimensions": {
+        "Code quality": 86,
+        "Security": 96,
+        "File health": 67,
+        "Test health": 98
+      }
+    }
+  },
+  "_exemptions": {}
+}

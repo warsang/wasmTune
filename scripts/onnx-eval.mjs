@@ -15,8 +15,7 @@
 // the correct credentials path, and nothing caught it because nothing looked at
 // the artifact that ships.
 
-import { readFileSync, writeFileSync, createWriteStream } from "node:fs";
-import { spawn } from "node:child_process";
+import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";

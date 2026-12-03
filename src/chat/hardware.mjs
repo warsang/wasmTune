@@ -8,6 +8,7 @@
 // (src/models.mjs allowlist) — explicit manifest/config overrides win.
 
 import { requirementsFor, tierForBytes, minMemoryForBytes } from "../models.mjs";
+import { checkProperty, monitorProperty } from "../assurance/monitors.mjs";
 
 export const TIER_RANK = { tiny: 0, small: 1, mid: 2, large: 3 };
 
@@ -28,11 +29,15 @@ export async function detectHardware(scope = globalThis) {
   try {
     const dm = Number(nav.deviceMemory);
     if (Number.isFinite(dm) && dm > 0) hw.deviceMemoryGB = dm;
-  } catch { /* unsupported */ }
+  } catch {
+    hw.deviceMemoryGB = null;
+  }
   try {
     const c = Number(nav.hardwareConcurrency);
     if (Number.isFinite(c) && c > 0) hw.cores = c;
-  } catch { /* unsupported */ }
+  } catch {
+    hw.cores = null;
+  }
   try {
     hw.mobile = nav.userAgentData?.mobile
       ?? /Mobi|Android|iPhone|iPad|Tablet/i.test(String(nav.userAgent ?? ""));
@@ -173,14 +178,30 @@ export function fitReport(entry, hw) {
   return { ...fitRequirements(req, hw), req };
 }
 
+monitorProperty(
+  "C-20",
+  "rankEntries orders by tier then footprint",
+  (entries) => {
+    for (let index = 1; index < entries.length; index += 1) {
+      const above = resolveRequirements(entries[index - 1]);
+      const below = resolveRequirements(entries[index]);
+      const order = (TIER_RANK[above.tier] ?? 0) - (TIER_RANK[below.tier] ?? 0);
+      if (order < 0) return false;
+      if (order === 0 && (above.vramBytes ?? 0) < (below.vramBytes ?? 0)) return false;
+    }
+    return true;
+  },
+);
+
 export function rankEntries(entries) {
-  return [...entries].sort((a, b) => {
+  const ranked = [...entries].sort((a, b) => {
     const ra = resolveRequirements(a);
     const rb = resolveRequirements(b);
     const tier = (TIER_RANK[rb.tier] ?? 0) - (TIER_RANK[ra.tier] ?? 0);
     if (tier !== 0) return tier;
     return (rb.vramBytes ?? 0) - (ra.vramBytes ?? 0);
   });
+  return checkProperty("C-20", ranked);
 }
 
 // ---------------------------------------------------------------------------

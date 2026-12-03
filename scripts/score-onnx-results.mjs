@@ -6,8 +6,6 @@
 //   node scripts/score-onnx-results.mjs <completions.json> <prompts.jsonl> <out.json>
 
 import { readFileSync, writeFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { scoreResponse, scoreConversation, faithfulness, hasRepetitionLoop, summarize } from "../src/eval/score.mjs";
 
 const [, , completionsPath, promptsPath, outPath] = process.argv;

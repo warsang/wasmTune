@@ -26,14 +26,14 @@ DTYPE_ALIAS = {"q4f16": "q4", "q4": "q4", "q8": "q8", "int8": "q8", "uint8": "q8
 DTYPE_FILE = {"q4": "model_q4.onnx", "q8": "model_quantized.onnx"}
 
 
-def quantize(onnx_dir, dtypes):
+def quantize(onnx_dir: str, dtypes: list[str]) -> dict[str, object]:
     from onnxruntime.quantization import quantize_dynamic, QuantType
 
     src = os.path.join(onnx_dir, "model.onnx")
     if not os.path.exists(src):
-        return {"quantized": [], "skipped": ["no onnx/model.onnx to quantize"]}
+        return {"quantized": [], "failed": [], "skipped": ["no onnx/model.onnx to quantize"]}
 
-    seen, made = set(), []
+    seen, made, failed = set(), [], []
     for raw in dtypes:
         dtype = DTYPE_ALIAS.get(str(raw).strip().lower())
         if dtype is None or dtype in seen:
@@ -50,12 +50,13 @@ def quantize(onnx_dir, dtypes):
             size = os.path.getsize(data) if os.path.exists(data) else os.path.getsize(target)
             made.append({"dtype": dtype, "file": DTYPE_FILE[dtype], "bytes": size})
         except Exception as e:
+            failed.append({"dtype": dtype, "error": f"{type(e).__name__}: {e}"})
             print(f"  {dtype} failed: {type(e).__name__}: {e}", file=sys.stderr)
 
-    return {"quantized": made, "skipped": []}
+    return {"quantized": made, "failed": failed, "skipped": []}
 
 
-def main():
+def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--onnx-dir", required=True)
     ap.add_argument("--dtypes", default="q4f16 q4 q8",
@@ -72,6 +73,8 @@ def main():
     for m in r["quantized"]:
         print(f"  quantized {m['dtype']}: {m['bytes']/1e6:.1f} MB -> {m['file']}",
               file=sys.stderr)
+    for f in r["failed"]:
+        print(f"  {f['dtype']} failed: {f['error']}", file=sys.stderr)
     for s in r["skipped"]:
         print(f"  note: {s}", file=sys.stderr)
     if not r["quantized"] and not r["skipped"]:
@@ -80,4 +83,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())
