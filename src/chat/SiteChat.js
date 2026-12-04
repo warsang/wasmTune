@@ -210,8 +210,8 @@ const buildSiteChat = function () {
   }
 
   get readyState() {
-    if (this._readyFired) return "ready";
     if (this._loadBlocked) return "load-failed";
+    if (this._readyFired) return "ready";
     if (this._hwShown) return "hw-mismatch";
     return "loading";
   }
@@ -329,11 +329,18 @@ const buildSiteChat = function () {
   }
 
   _onArtifactFailed(m) {
-    if (!this._wantsArtifact) return;
+    if (m.fatal && this._cloudUrl) {
+      this._readyFired = true;
+      this._engine.textContent = "cloud";
+      this._status.textContent = "using the cloud fallback";
+      this.dispatchEvent(new CustomEvent("site-chat-ready", { bubbles: true, detail: { engine: "cloud" } }));
+      return;
+    }
+    if (!this._wantsArtifact && !m.fatal) return;
     this._loadBlocked = true;
-    this._showLoadError({ kind: m.kind, url: m.url, error: m.error });
+    this._showLoadError({ kind: m.kind, url: m.url, error: m.error, fatal: !!m.fatal });
     this.dispatchEvent(new CustomEvent("site-chat-load-failed", {
-      bubbles: true, detail: { kind: m.kind, url: m.url, error: m.error },
+      bubbles: true, detail: { kind: m.kind, url: m.url, error: m.error, fatal: !!m.fatal },
     }));
   }
 
@@ -403,7 +410,7 @@ const buildSiteChat = function () {
     this._hwShown = false;
   }
 
-  _showLoadError({ kind, url, error }) {
+  _showLoadError({ kind, url, error, fatal }) {
     this._clearPending();
     this._dismissLoadError();
     const div = document.createElement("div");
@@ -412,7 +419,9 @@ const buildSiteChat = function () {
     const title = document.createElement("div");
     title.innerHTML = `<span class="a">assistant:</span> `;
     const b = document.createElement("b");
-    b.textContent = "Site model failed to load — NOT using a fallback.";
+    b.textContent = fatal
+      ? "Chat model failed to load."
+      : "Site model failed to load - NOT using a fallback.";
     title.append(b);
     div.append(title);
     const detail = document.createElement("div");

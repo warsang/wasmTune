@@ -95,7 +95,7 @@ describe("site-chat pending indicator", () => {
 
   it("clears from the hardware-mismatch and load-failure banners too", () => {
     // Match the definitions, not the call sites earlier in the file.
-    for (const fn of ["_showHwMismatch(detail) {", "_showLoadError({ kind, url, error }) {"]) {
+    for (const fn of ["_showHwMismatch(detail) {", "_showLoadError({ kind, url, error, fatal }) {"]) {
       const idx = SRC.indexOf(fn);
       assert.ok(idx !== -1, `definition not found: ${fn}`);
       assert.ok(SRC.slice(idx, idx + 220).includes("_clearPending()"),

@@ -6,7 +6,7 @@ import { resolveChatOptions, defaultSystemPrompt, toWebLlmRequest, toWllamaReque
 import { createLoopGuard, truncateAtLoop, stripThinkingBlocks } from "./guard.mjs";
 import { ggufUrl } from "./fallback.mjs";
 import { detectHardware, fitRequirements } from "./hardware.mjs";
-import { requirementsFor } from "../models.mjs";
+import { onnxRepoFor, requirementsFor } from "../models.mjs";
 
 // Final text for history + done display: loop-truncated, thinking-stripped,
 // thinking-leak flagged (eval + debugging signal).
@@ -154,18 +154,40 @@ async function init({ model, appConfig, modelId, gguf, onnx = null, onnxDtype = 
       }
     }
     // Transformers.js ONNX fallback
-    try {
-      await loadTransformers();
-      engineKind = "transformers";
-      post({ type: "engine", name: "Transformers.js" });
-      post({ type: "status", text: "ready (ONNX fallback)" });
-      return;
-    } catch (err) {
-      engineKind = "none";
-      post({ type: "status", text: `onnx unavailable (${err.message})` });
+    const onnxTarget = onnx ?? onnxRepoFor(modelId ?? model);
+    let onnxFailure = null;
+    if (onnxTarget) {
+      try {
+        post({ type: "status", text: `loading ${onnxTarget} (ONNX, first run downloads once)…` });
+        const { pipeline } = await loadTransformers();
+        engine = await pipeline("text-generation", onnxTarget, {
+          ...(onnxDtypeResolved ? { dtype: onnxDtypeResolved } : {}),
+          ...(onnxRevisionResolved ? { revision: onnxRevisionResolved } : {}),
+        });
+        engineKind = "transformers";
+        post({ type: "engine", name: "Transformers.js" });
+        post({ type: "status", text: "ready (ONNX fallback)" });
+        return;
+      } catch (err) {
+        engine = null;
+        engineKind = "none";
+        onnxFailure = { kind: "onnx", url: onnxTarget, error: String(err?.message ?? err) };
+        if (strictArtifacts) {
+          post({ type: "loadFailed", ...onnxFailure });
+          post({ type: "status", text: "site model failed — see banner above" });
+          return;
+        }
+        post({ type: "status", text: `onnx unavailable (${err.message})` });
+      }
     }
     engineKind = "none";
-    post({ type: "engine", name: "unavailable" });
+    post({
+      type: "loadFailed",
+      kind: "onnx",
+      ...(onnxFailure?.url ? { url: onnxFailure.url } : {}),
+      error: onnxFailure?.error ?? "no ONNX build is known for this model",
+      fatal: true,
+    });
     post({ type: "status", text: "no local engine (install @mlc-ai/web-llm for WebGPU chat)" });
   } catch (err) {
     post({ type: "error", message: String(err.message ?? err), stack: String(err.stack ?? "") });
@@ -178,7 +200,7 @@ function withSystemPrompt(messages, siteName) {
   return [{ role: "system", content: prompt }, ...messages];
 }
 
-async function chat({ messages, model, onnx = null, cloudUrl, chatOpts: opts, siteName }) {
+async function chat({ messages, model, cloudUrl, chatOpts: opts, siteName }) {
   if (opts) chatOpts = resolveChatOptions(opts);
   if (!chatOpts) chatOpts = resolveChatOptions();
   const withSystem = withSystemPrompt(messages, siteName);
@@ -233,13 +255,8 @@ async function chat({ messages, model, onnx = null, cloudUrl, chatOpts: opts, si
       post({ type: "done", ...finalize(text) });
       return;
     }
-    if (engineKind === "transformers") {
-      const { pipeline } = await loadTransformers();
-      const gen = await pipeline("text-generation", onnx ?? model ?? "onnx-community/SmolLM2-135M-Instruct-ONNX",
-        {
-          ...(onnxDtypeResolved ? { dtype: onnxDtypeResolved } : {}),
-          ...(onnxRevisionResolved ? { revision: onnxRevisionResolved } : {}),
-        });
+    if (engineKind === "transformers" && engine) {
+      const gen = engine;
       // Pass the messages through as messages, not as newline-joined text.
       // transformers.js applies the tokenizer's chat template for a
       // ChatCompletionInput, which is what an instruct model was trained on.

@@ -74,8 +74,9 @@ the table structurally (no terminal state with outgoing transitions, no
 unreachable state, no ambiguous pair without a guard, no orphan event) and then
 runs `spec/machines/site-chat.driver.mjs`, which drives the real element through
 a fake worker and asserts every reported transition is declared. The driver
-observed 7 transitions across 3 instances; the table is the claim, and the driver
-is evidence for the paths it walks.
+observed 10 transitions across 5 instances, including the case that shipped
+broken: an engine reports `ready`, then the artifact fails to load. The table is
+the claim, and the driver is evidence for the paths it walks.
 
 ## The scoring model
 

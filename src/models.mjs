@@ -206,6 +206,11 @@ export function lookupByBrowserId(id) {
   return byBrowserId.get(String(id ?? "").toLowerCase()) ?? null;
 }
 
+export function onnxRepoFor(id) {
+  const m = lookupByBrowserId(id) ?? lookupModel(id);
+  return m?.onnx ?? null;
+}
+
 // Directory/id slug for a model: "google/gemma-4-E4B-it" -> "gemma-4-e4b-it".
 export function slugifyModel(id) {
   return String(id ?? "")
