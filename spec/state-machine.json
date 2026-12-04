@@ -1,0 +1,57 @@
+{
+  "_note": "The <site-chat> element lifecycle. The widget already exposes readyState, and it has several terminal-ish paths, so the table is derived from the code rather than invented. scripts/check-state-machine.mjs validates it structurally and the driver runs the real element through a fake worker, asserting every reported transition is declared. The driver covers the paths it can reach deterministically; coverage of untested paths is reported by the trace, not assumed.",
+  "name": "site-chat",
+  "initial": "loading",
+  "terminal": ["disposed"],
+  "states": {
+    "loading": "worker spawned, model loading",
+    "ready": "engine reported ready",
+    "generating": "a turn is in flight",
+    "load-failed": "an artifact failed to load; the element blocks and offers a retry",
+    "hw-mismatch": "the mount-time hardware gate rejected the tier; a smaller tier is offered",
+    "disposed": "element removed; terminal"
+  },
+  "events": [
+    "engine",
+    "ask",
+    "done",
+    "error",
+    "loadFailed",
+    "hwMismatch",
+    "retry",
+    "smallerTier",
+    "disconnect"
+  ],
+  "transitions": [
+    ["loading", "engine", "ready"],
+    ["*", "loadFailed", "load-failed"],
+    ["ready", "ask", "generating"],
+    ["generating", "done", "ready"],
+    ["generating", "error", "ready"],
+    ["load-failed", "retry", "loading"],
+    ["load-failed", "smallerTier", "loading"],
+    ["hw-mismatch", "smallerTier", "loading"],
+    ["*", "disconnect", "disposed"],
+    ["*", "hwMismatch", "hw-mismatch"],
+    ["loading", "ask", null],
+    ["load-failed", "ask", null],
+    ["hw-mismatch", "ask", null],
+    ["disposed", "ask", null],
+    ["disposed", "retry", null]
+  ],
+  "driver": "spec/machines/site-chat.driver.mjs",
+  "code": {
+    "readyState": {
+      "paths": ["src/chat/SiteChat.js"],
+      "pattern": "get readyState\\(\\)"
+    },
+    "loadFailed": {
+      "paths": ["src/chat/SiteChat.js"],
+      "pattern": "_loadBlocked = true"
+    },
+    "hwMismatch": {
+      "paths": ["src/chat/SiteChat.js"],
+      "pattern": "_showHwMismatch"
+    }
+  }
+}

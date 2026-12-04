@@ -57,6 +57,26 @@ Neither layer needs a JVM. Both are plain Node scripts with their own tests
 (`npm run test:gates`), so they run in the same second as the rest of the static
 checks.
 
+## API contract and the widget lifecycle
+
+`spec/api-contract.json` is the published surface: every package.json subpath
+(including `./chat/react`, `./rag/*`) with its module and export names.
+`npm run api:check` imports each entrypoint and diffs it both ways — a name the
+contract lists must exist at runtime, and a runtime export must be in the
+contract. Subpaths that need an optional peer (`vue`, `.jsx`, `.svelte`) are read
+from source instead of imported, so the check runs with no peer installed.
+Regenerate after an intentional API change with `npm run api:check -- --write`.
+
+`spec/state-machine.json` models the `<site-chat>` lifecycle, which is the one
+place this package has real state: `loading → ready → generating`, plus the
+`load-failed` and `hw-mismatch` recovery paths. `npm run state:check` validates
+the table structurally (no terminal state with outgoing transitions, no
+unreachable state, no ambiguous pair without a guard, no orphan event) and then
+runs `spec/machines/site-chat.driver.mjs`, which drives the real element through
+a fake worker and asserts every reported transition is declared. The driver
+observed 7 transitions across 3 instances; the table is the claim, and the driver
+is evidence for the paths it walks.
+
 ## The scoring model
 
 Code health is desloppify's objective score, the mechanical part of its score
