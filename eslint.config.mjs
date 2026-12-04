@@ -1,6 +1,7 @@
 import js from "@eslint/js";
 import globals from "globals";
 import reactHooks from "eslint-plugin-react-hooks";
+import localRules from "./scripts/eslint-local-rules.mjs";
 
 export default [
   {
@@ -22,6 +23,7 @@ export default [
   js.configs.recommended,
   {
     files: ["**/*.mjs", "**/*.js", "**/*.jsx"],
+    plugins: { local: localRules },
     languageOptions: {
       ecmaVersion: 2024,
       sourceType: "module",
@@ -34,6 +36,7 @@ export default [
       },
     },
     rules: {
+      "local/no-comments": "error",
       "no-unused-vars": ["error", { args: "none", caughtErrors: "none", ignoreRestSiblings: true }],
       "no-empty": ["error", { allowEmptyCatch: true }],
       "no-constant-condition": ["error", { checkLoops: false }],

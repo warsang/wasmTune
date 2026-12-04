@@ -32,6 +32,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run lint
       - run: npm run spec:check
+      - run: npm run invariants:check
+      - run: npm run ontology:check
       - run: npm run test:gates
 
   test:

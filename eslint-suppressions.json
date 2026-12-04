@@ -1,0 +1,282 @@
+{
+  "bin/wasmtune.mjs": {
+    "local/no-comments": {
+      "count": 121
+    }
+  },
+  "scripts/onnx-eval.mjs": {
+    "local/no-comments": {
+      "count": 41
+    }
+  },
+  "scripts/score-onnx-results.mjs": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "src/chat/fallback.mjs": {
+    "local/no-comments": {
+      "count": 12
+    }
+  },
+  "src/chat/guard.mjs": {
+    "local/no-comments": {
+      "count": 16
+    }
+  },
+  "src/chat/hardware.mjs": {
+    "local/no-comments": {
+      "count": 37
+    }
+  },
+  "src/chat/index.mjs": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "src/chat/options.mjs": {
+    "local/no-comments": {
+      "count": 13
+    }
+  },
+  "src/chat/react.jsx": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "src/chat/vue.mjs": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "src/chat/worker.js": {
+    "local/no-comments": {
+      "count": 56
+    }
+  },
+  "src/dataset/chunk.mjs": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "src/dataset/collect.mjs": {
+    "local/no-comments": {
+      "count": 10
+    }
+  },
+  "src/dataset/converse.mjs": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "src/dataset/dpo.mjs": {
+    "local/no-comments": {
+      "count": 38
+    }
+  },
+  "src/dataset/index.mjs": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "src/dataset/qa.mjs": {
+    "local/no-comments": {
+      "count": 29
+    }
+  },
+  "src/dataset/sft.mjs": {
+    "local/no-comments": {
+      "count": 10
+    }
+  },
+  "src/dataset/synth.mjs": {
+    "local/no-comments": {
+      "count": 11
+    }
+  },
+  "src/eval/decoding.mjs": {
+    "local/no-comments": {
+      "count": 15
+    }
+  },
+  "src/eval/judge.mjs": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "src/eval/score.mjs": {
+    "local/no-comments": {
+      "count": 22
+    }
+  },
+  "src/index.mjs": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "src/models.mjs": {
+    "local/no-comments": {
+      "count": 34
+    }
+  },
+  "src/rag/action.mjs": {
+    "local/no-comments": {
+      "count": 20
+    }
+  },
+  "src/rag/embed.mjs": {
+    "local/no-comments": {
+      "count": 36
+    }
+  },
+  "src/rag/index.mjs": {
+    "local/no-comments": {
+      "count": 47
+    }
+  },
+  "src/rag/prompt.mjs": {
+    "local/no-comments": {
+      "count": 18
+    }
+  },
+  "src/rag/scope.mjs": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "src/rag/store.mjs": {
+    "local/no-comments": {
+      "count": 15
+    }
+  },
+  "src/rag/tools.mjs": {
+    "local/no-comments": {
+      "count": 33
+    }
+  },
+  "src/serve.mjs": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "src/train/router.mjs": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "src/train/venv.mjs": {
+    "local/no-comments": {
+      "count": 17
+    }
+  },
+  "test/config.test.mjs": {
+    "local/no-comments": {
+      "count": 14
+    }
+  },
+  "test/dataset-markdown.test.mjs": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "test/dataset.test.mjs": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "test/eval-onnx.test.mjs": {
+    "local/no-comments": {
+      "count": 12
+    }
+  },
+  "test/eval-parity.test.mjs": {
+    "local/no-comments": {
+      "count": 37
+    }
+  },
+  "test/eval.test.mjs": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "test/grpo-reward.test.mjs": {
+    "local/no-comments": {
+      "count": 21
+    }
+  },
+  "test/guard.test.mjs": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "test/hardware.test.mjs": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "test/models.test.mjs": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "test/mount.test.mjs": {
+    "local/no-comments": {
+      "count": 13
+    }
+  },
+  "test/onnx-dedupe.test.mjs": {
+    "local/no-comments": {
+      "count": 38
+    }
+  },
+  "test/onnx-dtype-contract.test.mjs": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "test/publish-revision.test.mjs": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "test/publish.test.mjs": {
+    "local/no-comments": {
+      "count": 27
+    }
+  },
+  "test/rag.test.mjs": {
+    "local/no-comments": {
+      "count": 22
+    }
+  },
+  "test/router.test.mjs": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "test/serve-check.test.mjs": {
+    "local/no-comments": {
+      "count": 14
+    }
+  },
+  "test/sitechat-pending.test.mjs": {
+    "local/no-comments": {
+      "count": 10
+    }
+  },
+  "test/venv.test.mjs": {
+    "local/no-comments": {
+      "count": 24
+    }
+  },
+  "test/webllm-ids.test.mjs": {
+    "local/no-comments": {
+      "count": 11
+    }
+  },
+  "test/worker-paths.test.mjs": {
+    "local/no-comments": {
+      "count": 21
+    }
+  }
+}

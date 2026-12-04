@@ -14,6 +14,8 @@ also run on `push` to `main` and `workflow_dispatch`.
 | Unit (Python) | The training and conversion scripts pass their standard-library tests | `python tests` | `.github/workflows/test.yml` |
 | Coverage | Lines, branches, functions and statements keep their floors; the inventory floors hold | `coverage floors` | `.github/workflows/test.yml` |
 | Fuzz | Five deterministic targets survive the smoke campaign with no new signature | `fuzz smoke` | `.github/workflows/test.yml` |
+| Invariants | Seven rules pin the package's cross-module contracts: backends map to real trainers, revisions are pinned, the browser surface is silent, the manifest has one shape | `invariants:check` | `.github/workflows/test.yml` |
+| Ontology | Every named capability (tiers, engines, backends, methods, formats) appears in the code that implements it, with share and count floors | `ontology:check` | `.github/workflows/test.yml` |
 | Formal properties | Every registered property has exactly one test, with the registered statement, and the suite passes | `formal properties` | `.github/workflows/formal-verification.yml` |
 | Code health | Both scored programs keep their desloppify objective floors (minimum 80) | `code health` | `.github/workflows/desloppify.yml` |
 | Mutation | Changed lines in the scoped modules keep the mutation-score floor | `mutation gate` | `.github/workflows/mutation-gate.yml` |
@@ -27,9 +29,33 @@ python -m unittest discover -s python/tests
 npm run coverage && npm run assurance:check
 npm run fuzz -- --smoke
 npm run spec:check && npm run spec:test
+npm run invariants:check
+npm run ontology:check
 npm run check:desloppify
 npx stryker run --since origin/main
 ```
+
+## Invariants and ontology
+
+`spec/invariants.json` holds rules that no change may break, and
+`scripts/check-invariants.mjs` enforces them on every pull request. A `forbid`
+rule fails on any matching line in scope; a `require` rule fails when a file in
+scope never matches. Each rule names the contract it protects, so a violation
+tells you what you broke rather than that a regex matched. A new rule lands only
+when its violations are fixed, or when the offending file goes under `allow`
+with the reason written into the statement.
+
+`spec/ontology.json` turns "what this package promises" into a measurable
+surface: each named capability lists the entries and the files that must
+implement it. `npm run ontology:check` reports covered/total per surface and
+enforces two floors from `infra/ci/ontology-baseline.json` — a share floor and a
+covered-count floor — so adding a model tier, an engine or a training method
+forces the implementing code in the same change, and deleting entries cannot
+inflate the share.
+
+Neither layer needs a JVM. Both are plain Node scripts with their own tests
+(`npm run test:gates`), so they run in the same second as the rest of the static
+checks.
 
 ## The scoring model
 
@@ -109,6 +135,15 @@ variable the call is a no-op. `spec/runtime-monitors.json` pins which properties
 are monitored and where, and `npm run spec:check` fails when the registration,
 the check or the statement drifts.
 
+## Comments
+
+Every comment is an error (local/no-comments in scripts/eslint-local-rules.mjs).
+The existing comments are grandfathered in eslint-suppressions.json; ESLint
+fails when a new comment appears above the recorded count and also fails when a
+recorded comment is removed without pruning the baseline, so the count only ever
+goes down. Regenerate after removing comments with
+`npx eslint src bin scripts test spec fuzz --prune-suppressions`.
+
 ## Fuzzing
 
 `fuzz/run.mjs` holds the targets, each a generator plus an invariant checker.
@@ -142,6 +177,9 @@ The repository's branch protection should require:
 - `formal properties`
 - `code health`
 - `mutation gate`
+
+The invariant and ontology gates are steps inside `static checks`, not separate
+check names, so branch protection needs no new entry.
 
 `npm run merge:check -- <pr>` reads the PR's rollup and exits non-zero when any
 required check is missing, queued, cancelled or red. Branch protection lives in

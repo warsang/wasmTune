@@ -1,0 +1,60 @@
+{
+  "_note": "Invariants the repository must never break, enforced by scripts/check-invariants.mjs (npm run invariants:check) on every pull request. Two kinds: forbid rules fail on any matching line in scope, require rules fail when a file in scope never matches. Paths are globs relative to the package root. A rule lands only when its violations are fixed, or when the offending file is listed under allow with a reason in the rule's statement. These rules encode the contracts the package promises: every allowlisted model is browser-servable, every tier is rankable, backends map to real trainers, and the published schema stays consistent.",
+  "rules": {
+    "INV-01": {
+      "statement": "every allowlisted model names a browser inference path, or the picker cannot serve it",
+      "kind": "require",
+      "paths": ["src/models.mjs"],
+      "pattern": "hf: \"",
+      "message": "each allowlist entry must declare an hf id"
+    },
+    "INV-02": {
+      "statement": "the four model tiers are the only tier names the picker understands",
+      "kind": "require",
+      "paths": ["src/models.mjs"],
+      "pattern": "return \"(?:tiny|small|mid|large)\"",
+      "message": "tierForBytes must return one of the four declared tiers"
+    },
+    "INV-03": {
+      "statement": "each training backend maps to a shipped trainer script",
+      "kind": "require",
+      "paths": ["src/train/router.mjs"],
+      "pattern": "train_(?:mlx|unsloth)\\.py",
+      "message": "trainerFor must return a packaged trainer filename"
+    },
+    "INV-04": {
+      "statement": "browser code never writes to the console; the CLI owns the output and the widget stays silent",
+      "kind": "forbid",
+      "paths": ["src/chat/**/*.mjs", "src/chat/**/*.js", "src/models.mjs", "src/config.mjs"],
+      "pattern": "\\bconsole\\.(?:log|info|warn|error)\\(",
+      "message": "the browser surface is silent; report through onProgress/onEvent instead of the console"
+    },
+    "INV-05": {
+      "statement": "model revisions are pinned, so a manifest cache key never moves under a visitor",
+      "kind": "forbid",
+      "paths": ["src/**/*.mjs"],
+      "pattern": "REVISION\\s*=\\s*[\"'](?:main|master|HEAD)[\"']",
+      "message": "a revision must be a commit sha or a pinned tag, not a moving branch"
+    },
+    "INV-06": {
+      "statement": "the manifest schema stays one shape, so every consumer reads the same fields",
+      "kind": "require",
+      "paths": ["src/chat/hardware.mjs"],
+      "pattern": "manifestEntries\\(",
+      "message": "manifest handling goes through manifestEntries so v1 and v2 stay one code path"
+    },
+    "INV-07": {
+      "statement": "the monitor registry is the only constructor of a property violation",
+      "kind": "forbid",
+      "paths": ["src/**/*.mjs", "src/**/*.js", "scripts/**/*.mjs"],
+      "allow": [
+        "src/assurance/monitors.mjs",
+        "scripts/check-runtime-monitors.mjs",
+        "scripts/check-properties.mjs",
+        "scripts/check-invariants.mjs"
+      ],
+      "pattern": "new PropertyViolation\\(",
+      "message": "only src/assurance/monitors.mjs constructs the violation; everything else calls checkProperty"
+    }
+  }
+}
