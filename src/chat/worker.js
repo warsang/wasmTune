@@ -6,7 +6,7 @@ import { resolveChatOptions, defaultSystemPrompt, toWebLlmRequest, toWllamaReque
 import { createLoopGuard, truncateAtLoop, stripThinkingBlocks } from "./guard.mjs";
 import { ggufUrl } from "./fallback.mjs";
 import { detectHardware, fitRequirements } from "./hardware.mjs";
-import { onnxRepoFor, requirementsFor } from "../models.mjs";
+import { onnxDtypeFor, onnxRepoFor, requirementsFor } from "../models.mjs";
 
 // Final text for history + done display: loop-truncated, thinking-stripped,
 // thinking-leak flagged (eval + debugging signal).
@@ -155,6 +155,9 @@ async function init({ model, appConfig, modelId, gguf, onnx = null, onnxDtype = 
     }
     // Transformers.js ONNX fallback
     const onnxTarget = onnx ?? onnxRepoFor(modelId ?? model);
+    if (onnxTarget && !onnxDtypeResolved) {
+      onnxDtypeResolved = onnxDtypeFor(modelId ?? model, { webgpu: hasGpu });
+    }
     let onnxFailure = null;
     if (onnxTarget) {
       try {
