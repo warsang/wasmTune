@@ -630,6 +630,11 @@ instead of showing the loop.
 `src/chat/SiteChat.js` defines `<site-chat>` (Shadow DOM, no framework).
 `src/chat/worker.js` holds inference off the main thread.
 Order: WebLLM (WebGPU) → wllama GGUF → Transformers.js ONNX → optional cloud URL.
+A WebLLM-only tier resolves the allowlist's ONNX build of the same base model for
+the fallback; if no ONNX build is known, the widget reports a blocking load
+failure rather than `ready`. `readyState` becomes `ready` only after the engine
+has loaded its weights, so the first question cannot be the thing that discovers
+a failed download.
 Weights cache in IndexedDB/OPFS; first load downloads once, then offline.
 `src/chat/hardware.mjs` detects the device and picks the manifest tier that
 fits; the worker re-checks at init (standalone `<site-chat>` usage included).
@@ -701,20 +706,20 @@ MIT.
 <!-- assurance:begin -->
 ## Assurance
 
-Measured at `2026-12-04` on commit `52ab125`. The score is line coverage with a floor of 80; branches, functions and statements hold the same floor. Code health is desloppify's objective score, measured by the `code health` job with a floor of 80. Both are ratchets: a merge may raise a floor, never lower it.
+Measured at `2026-12-04` on commit `af09b4b`. The score is line coverage with a floor of 80; branches, functions and statements hold the same floor. Code health is desloppify's objective score, measured by the `code health` job with a floor of 80. Both are ratchets: a merge may raise a floor, never lower it.
 
 | Layer | Score | Floor | Status |
 |---|---:|---:|---|
-| Coverage (lines) | 87.07% | 85% | ok |
-| Coverage (branches) | 80.67% | 80% | ok |
-| Coverage (functions) | 86.54% | 84% | ok |
-| Coverage (statements) | 87.07% | 85% | ok |
+| Coverage (lines) | 87.09% | 85% | ok |
+| Coverage (branches) | 80.77% | 80% | ok |
+| Coverage (functions) | 86.58% | 84% | ok |
+| Coverage (statements) | 87.09% | 85% | ok |
 | Code health (wasmtune) | 91.7 | 89 | ok |
 | Code health (wasmtune-python) | 93.2 | 92 | ok |
 | Formal properties | 26 | 26 | ok |
 | Runtime monitors | 5 | 5 | ok |
 | Fuzz targets | 5 | 5 | ok |
-| Test files | 41 | 41 | ok |
+| Test files | 42 | 41 | ok |
 | Invariant rules | 7 | 7 | ok |
 | API contract | 11 entrypoints | 128 exports | ok |
 | State machine (site-chat) | 6 states | 15 transitions | ok |

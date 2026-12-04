@@ -121,6 +121,26 @@ test("an artifact failure blocks the tier and can be dismissed", () => {
   assert.equal(element.shadowRoot.querySelector('[data-load-error="1"]'), null);
 });
 
+test("a fatal engine failure blocks even without a site artifact", () => {
+  const element = mount({ model: "Qwen3-0.6B-q4f16_1-MLC" });
+  const worker = FakeWorker.instances.at(-1);
+  const failures = [];
+  element.addEventListener("site-chat-load-failed", (event) => failures.push(event.detail));
+  worker.send({ type: "loadFailed", kind: "onnx", error: "no ONNX build", fatal: true });
+  assert.equal(element.readyState, "load-failed");
+  assert.equal(failures.length, 1);
+  assert.equal(failures[0].fatal, true);
+  assert.match(element.shadowRoot.querySelector(".log").textContent, /Chat model failed to load/);
+});
+
+test("a fatal engine failure yields to a configured cloud fallback", () => {
+  const element = mount({ model: "Qwen3-0.6B-q4f16_1-MLC" }, { cloudUrl: "https://example.test/chat" });
+  const worker = FakeWorker.instances.at(-1);
+  worker.send({ type: "loadFailed", kind: "onnx", error: "no ONNX build", fatal: true });
+  assert.equal(element.readyState, "ready");
+  assert.match(element.shadowRoot.querySelector(".engine").textContent, /cloud/);
+});
+
 test("a hardware mismatch shows the gate and can be dismissed", () => {
   const element = mount();
   const worker = FakeWorker.instances.at(-1);

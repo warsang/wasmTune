@@ -74,8 +74,28 @@ export async function trace() {
     return trace;
   };
 
+  const engineThenFailure = () => {
+    const trace = [];
+    const element = mount({ gguf: "model.gguf" });
+    const worker = window.eval("FakeWorker.instances.at(-1)");
+    worker.send({ type: "engine", name: "Transformers.js" });
+    trace.push({ event: "engine", to: element.readyState });
+    worker.send({ type: "loadFailed", kind: "onnx", url: "onnx/repo", error: "denied" });
+    trace.push({ event: "loadFailed", to: element.readyState });
+    return trace;
+  };
+
+  const fatalWithoutArtifact = () => {
+    const trace = [];
+    const element = mount();
+    const worker = window.eval("FakeWorker.instances.at(-1)");
+    worker.send({ type: "loadFailed", kind: "onnx", error: "no ONNX build is known for this model", fatal: true });
+    trace.push({ event: "loadFailed", to: element.readyState });
+    return trace;
+  };
+
   try {
-    return [completeLifecycle(), artifactFailure(), hardwareGate()];
+    return [completeLifecycle(), artifactFailure(), hardwareGate(), engineThenFailure(), fatalWithoutArtifact()];
   } finally {
     await window.happyDOM.close();
     for (const [key, value] of Object.entries(saved)) globalThis[key] = value;
