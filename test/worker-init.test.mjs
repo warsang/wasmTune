@@ -62,6 +62,23 @@ test("a WebLLM id resolves to the allowlist ONNX repo, never the MLC id", async 
   assert.ok(byType(out, "status").some((m) => m.text === "ready (ONNX fallback)"));
 });
 
+test("a fallback without a manifest dtype asks for a quantized graph, not fp32", async () => {
+  globalThis.__pipelineFail = false;
+  await init({ model: "SmolLM2-360M-Instruct-q4f16_1-MLC" });
+  const options = globalThis.__pipelineCalls[0].options ?? {};
+  assert.ok(
+    options.dtype === "q8" || options.dtype === "q4f16",
+    `expected a quantized dtype, got ${JSON.stringify(options.dtype)}`,
+  );
+  assert.notEqual(options.dtype, "fp32");
+});
+
+test("a manifest dtype still wins over the resolved default", async () => {
+  globalThis.__pipelineFail = false;
+  await init({ model: "SmolLM2-360M-Instruct-q4f16_1-MLC", onnxDtype: "int8" });
+  assert.equal(globalThis.__pipelineCalls[0].options.dtype, "int8");
+});
+
 test("ready is reported only after the pipeline has loaded", async () => {
   globalThis.__pipelineFail = false;
   const out = await init({ model: "Qwen3-0.6B-q4f16_1-MLC" });

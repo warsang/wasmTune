@@ -706,14 +706,14 @@ MIT.
 <!-- assurance:begin -->
 ## Assurance
 
-Measured at `2026-12-04` on commit `af09b4b`. The score is line coverage with a floor of 80; branches, functions and statements hold the same floor. Code health is desloppify's objective score, measured by the `code health` job with a floor of 80. Both are ratchets: a merge may raise a floor, never lower it.
+Measured at `2026-12-04` on commit `fc51226`. The score is line coverage with a floor of 80; branches, functions and statements hold the same floor. Code health is desloppify's objective score, measured by the `code health` job with a floor of 80. Both are ratchets: a merge may raise a floor, never lower it.
 
 | Layer | Score | Floor | Status |
 |---|---:|---:|---|
-| Coverage (lines) | 87.09% | 85% | ok |
-| Coverage (branches) | 80.77% | 80% | ok |
-| Coverage (functions) | 86.58% | 84% | ok |
-| Coverage (statements) | 87.09% | 85% | ok |
+| Coverage (lines) | 87.10% | 85% | ok |
+| Coverage (branches) | 80.72% | 80% | ok |
+| Coverage (functions) | 86.62% | 84% | ok |
+| Coverage (statements) | 87.10% | 85% | ok |
 | Code health (wasmtune) | 91.7 | 89 | ok |
 | Code health (wasmtune-python) | 93.2 | 92 | ok |
 | Formal properties | 26 | 26 | ok |

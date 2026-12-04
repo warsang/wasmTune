@@ -31,6 +31,8 @@ const RAW = [
     hf: "HuggingFaceTB/SmolLM2-360M-Instruct",
     webllm: "SmolLM2-360M-Instruct-q4f16_1-MLC",
     onnx: "onnx-community/SmolLM2-360M-Instruct-ONNX",
+    onnxDtypeCpu: "q8",
+    onnxDtypeWebgpu: "q4f16",
     params: "360M", vram: "~210MB", vramBytes: 2.2e8, context: "2K",
     family: "SmolLM2", mobileOk: true, cpuOk: true,
   },
@@ -209,6 +211,12 @@ export function lookupByBrowserId(id) {
 export function onnxRepoFor(id) {
   const m = lookupByBrowserId(id) ?? lookupModel(id);
   return m?.onnx ?? null;
+}
+
+export function onnxDtypeFor(id, { webgpu = false } = {}) {
+  const m = lookupByBrowserId(id) ?? lookupModel(id);
+  if (!m?.onnx) return null;
+  return webgpu ? (m.onnxDtypeWebgpu ?? "q4f16") : (m.onnxDtypeCpu ?? "q8");
 }
 
 // Directory/id slug for a model: "google/gemma-4-E4B-it" -> "gemma-4-e4b-it".
