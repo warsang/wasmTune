@@ -1,0 +1,189 @@
+{
+  "_note": "The machine-readable API contract for the package entry points.",
+  "package": "wasmtune",
+  "entrypoints": {
+    ".": {
+      "module": "./src/index.mjs",
+      "exports": [
+        "ALLOWLIST",
+        "DEFAULT_RAG_INSTRUCTIONS",
+        "LARGE_MODELS",
+        "PUBLIC_SCOPE",
+        "RAG_PUBLIC_SCOPE",
+        "assertAllowedModel",
+        "buildDataset",
+        "buildGroundedUserMessage",
+        "buildIndex",
+        "cacheKey",
+        "checkServing",
+        "chunksFromDocs",
+        "citedSources",
+        "clearIndexes",
+        "configModels",
+        "convertModel",
+        "cosine",
+        "createLexicalEmbedder",
+        "createRag",
+        "createToolRegistry",
+        "createTransformersEmbedder",
+        "defaultConfig",
+        "detectPlatform",
+        "formatModels",
+        "indexScopes",
+        "isAllowedModel",
+        "loadConfig",
+        "loadIndex",
+        "loadStoredIndex",
+        "lookupByBrowserId",
+        "lookupModel",
+        "minMemoryForBytes",
+        "normalizeConfig",
+        "normalizeScope",
+        "parseToolCall",
+        "pretrainedEntry",
+        "purgeScope",
+        "requirementsFor",
+        "resolveBackend",
+        "resolveEmbedder",
+        "saveIndex",
+        "scopeSet",
+        "searchChunks",
+        "serve",
+        "slugifyModel",
+        "splitSections",
+        "stripToolCalls",
+        "tierForBytes",
+        "toolInstruction",
+        "toolRe",
+        "validateConfig",
+        "windowText",
+        "withRagSystemPrompt",
+        "writeModelsManifest"
+      ]
+    },
+    "./chat": {
+      "module": "./src/chat/index.mjs",
+      "exports": [
+        "DEFAULT_CHAT_OPTIONS",
+        "LOOP_FALLBACK",
+        "TIER_RANK",
+        "createLoopGuard",
+        "defaultSystemPrompt",
+        "defineSiteChat",
+        "detectCapabilities",
+        "detectHardware",
+        "fetchManifest",
+        "findLoopOnset",
+        "fitReport",
+        "fitRequirements",
+        "ggufUrl",
+        "hasWebGPU",
+        "manifestEntries",
+        "memoryBudgetGB",
+        "mountAssistant",
+        "pickArtifact",
+        "pickArtifactForEntry",
+        "pickModel",
+        "planFromManifest",
+        "rankEntries",
+        "resolveChatOptions",
+        "resolveEntryArtifacts",
+        "resolveManifestUrl",
+        "resolveRequirements",
+        "smallerEntries",
+        "stripThinkingBlocks",
+        "toWebLlmRequest",
+        "toWllamaRequest",
+        "truncateAtLoop"
+      ]
+    },
+    "./chat/react": {
+      "module": "./src/chat/react.jsx",
+      "exports": [
+        "SiteChat"
+      ]
+    },
+    "./chat/svelte": {
+      "module": "./src/chat/SiteChat.svelte",
+      "exports": [
+        "allowForce",
+        "ask",
+        "baseModel",
+        "chatOpts",
+        "manifestUrl",
+        "preferModel",
+        "ref",
+        "siteName",
+        "title",
+        "workerUrl"
+      ]
+    },
+    "./chat/vue": {
+      "module": "./src/chat/vue.mjs",
+      "exports": [
+        "SiteChat"
+      ]
+    },
+    "./rag": {
+      "module": "./src/rag/index.mjs",
+      "exports": [
+        "PUBLIC_SCOPE",
+        "buildIndex",
+        "chunksFromDocs",
+        "cosine",
+        "createRag",
+        "indexScopes",
+        "loadIndex",
+        "normalizeScope",
+        "purgeScope",
+        "searchChunks",
+        "splitSections",
+        "windowText"
+      ]
+    },
+    "./rag/embed": {
+      "module": "./src/rag/embed.mjs",
+      "exports": [
+        "assertImportable",
+        "createLexicalEmbedder",
+        "createTransformersEmbedder",
+        "isTransformersSpec",
+        "lexicalTokens",
+        "resolveEmbedder"
+      ]
+    },
+    "./rag/prompt": {
+      "module": "./src/rag/prompt.mjs",
+      "exports": [
+        "DEFAULT_RAG_INSTRUCTIONS",
+        "buildGroundedUserMessage",
+        "citedSources",
+        "formatPassages",
+        "withRagSystemPrompt"
+      ]
+    },
+    "./rag/scope": {
+      "module": "./src/rag/scope.mjs",
+      "exports": [
+        "PUBLIC_SCOPE",
+        "normalizeScope",
+        "scopeSet"
+      ]
+    },
+    "./rag/store": {
+      "module": "./src/rag/store.mjs",
+      "exports": [
+        "cacheKey",
+        "clearIndexes",
+        "loadIndex",
+        "saveIndex"
+      ]
+    },
+    "./rag/tools": {
+      "module": "./src/rag/tools.mjs",
+      "exports": [
+        "createToolRegistry"
+      ]
+    }
+  }
+}
