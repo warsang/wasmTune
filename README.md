@@ -701,12 +701,12 @@ MIT.
 <!-- assurance:begin -->
 ## Assurance
 
-Measured at `2026-12-04` on commit `4bbbd31`. The score is line coverage with a floor of 80; branches, functions and statements hold the same floor. Code health is desloppify's objective score, measured by the `code health` job with a floor of 80. Both are ratchets: a merge may raise a floor, never lower it.
+Measured at `2026-12-04` on commit `52ab125`. The score is line coverage with a floor of 80; branches, functions and statements hold the same floor. Code health is desloppify's objective score, measured by the `code health` job with a floor of 80. Both are ratchets: a merge may raise a floor, never lower it.
 
 | Layer | Score | Floor | Status |
 |---|---:|---:|---|
 | Coverage (lines) | 87.07% | 85% | ok |
-| Coverage (branches) | 80.62% | 80% | ok |
+| Coverage (branches) | 80.67% | 80% | ok |
 | Coverage (functions) | 86.54% | 84% | ok |
 | Coverage (statements) | 87.07% | 85% | ok |
 | Code health (wasmtune) | 91.7 | 89 | ok |
