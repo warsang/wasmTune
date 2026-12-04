@@ -1,0 +1,30 @@
+{
+  "_note": "Ontology surfaces: every named capability the package promises must appear in the code that would have to implement it. scripts/check-ontology.mjs (npm run ontology:check) measures each surface as covered/total and enforces a share floor and a covered-count floor from infra/ci/ontology-baseline.json. A growing list cannot lower the share unnoticed, and the count floor stops entries being deleted to raise the share. coveredBy lists the files or globs that must mention each entry.",
+  "surfaces": {
+    "model tiers": {
+      "rule": "INV-02",
+      "entries": ["tiny", "small", "mid", "large"],
+      "coveredBy": ["src/models.mjs", "src/chat/hardware.mjs"]
+    },
+    "inference engines": {
+      "rule": "INV-01",
+      "entries": ["webllm", "wllama", "transformers"],
+      "coveredBy": ["src/chat/fallback.mjs", "src/chat/worker.js"]
+    },
+    "training backends": {
+      "rule": "INV-03",
+      "entries": ["auto", "mlx", "unsloth"],
+      "coveredBy": ["src/train/router.mjs", "src/config/defaults.mjs"]
+    },
+    "training methods": {
+      "rule": "INV-03",
+      "entries": ["sft", "dpo", "orpo", "grpo"],
+      "coveredBy": ["src/config/defaults.mjs"]
+    },
+    "export formats": {
+      "rule": "INV-05",
+      "entries": ["gguf", "onnx", "webllm"],
+      "coveredBy": ["src/chat/hardware.mjs", "src/publish.mjs", "src/convert/to_mlc.mjs"]
+    }
+  }
+}
