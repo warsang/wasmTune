@@ -4,7 +4,11 @@
     "model tiers": {
       "rule": "INV-02",
       "entries": ["tiny", "small", "mid", "large"],
-      "coveredBy": ["src/models.mjs", "src/chat/hardware.mjs"]
+      "coveredBy": ["src/models.mjs", "src/chat/hardware.mjs"],
+      "discover": {
+        "paths": ["src/models.mjs"],
+        "pattern": "return \"(\\w+)\"|tier: \"(\\w+)\""
+      }
     },
     "inference engines": {
       "rule": "INV-01",
@@ -14,7 +18,11 @@
     "training backends": {
       "rule": "INV-03",
       "entries": ["auto", "mlx", "unsloth"],
-      "coveredBy": ["src/train/router.mjs", "src/config/defaults.mjs"]
+      "coveredBy": ["src/train/router.mjs", "src/config/defaults.mjs"],
+      "discover": {
+        "paths": ["src/train/router.mjs"],
+        "pattern": "req === \"(auto|unsloth|mlx)\""
+      }
     },
     "training methods": {
       "rule": "INV-03",

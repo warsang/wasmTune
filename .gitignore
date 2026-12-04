@@ -34,3 +34,4 @@ wt-*.config.json
 *.onnx_data
 demo/public/models/*/onnx/
 scorecard.png
+*.log
