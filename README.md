@@ -703,6 +703,9 @@ test/                 157 tests
 
 MIT.
 
+By the author of [Merovea Cyber](https://cyber.merovea.tech) — automated
+penetration testing with proof.
+
 <!-- assurance:begin -->
 ## Assurance
 
